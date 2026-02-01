@@ -1,0 +1,202 @@
+Index.html
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluffy Donald's - Online Shop</title>
+    <style>
+        :root {
+            --primary-pink: #ffb7c5;
+            --soft-yellow: #fff4bd;
+            --fluffy-white: #ffffff;
+            --text-color: #5d5d5d;
+            --accent-blue: #a2d2ff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--soft-yellow);
+            color: var(--text-color);
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        h1 { font-size: 3rem; color: #ff8da1; margin-bottom: 30px; text-shadow: 2px 2px white; }
+
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; max-width: 1200px; width: 100%;
+        }
+
+        .card {
+            background: var(--fluffy-white); border-radius: 35px;
+            padding: 25px; text-align: center; border: 4px solid var(--primary-pink);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: 0.3s;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+        .emoji { font-size: 60px; margin-bottom: 10px; }
+        .price { font-size: 1.5rem; font-weight: bold; color: #ff8da1; margin: 15px 0; }
+
+        .button-group { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+
+        button { border: none; padding: 12px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .add-cart-btn { background-color: var(--soft-yellow); color: var(--text-color); border: 2px solid var(--primary-pink); }
+        .buy-now-btn { background-color: var(--primary-pink); color: white; }
+
+        .cart-status {
+            position: fixed; top: 20px; right: 20px; background: white;
+            padding: 15px; border-radius: 50px; border: 3px solid var(--accent-blue);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer; z-index: 999;
+        }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .modal-content {
+            background: white; padding: 35px; border-radius: 40px;
+            width: 85%; max-width: 400px; text-align: center;
+        }
+
+        .payment-option {
+            background: #f8f8f8; padding: 15px; margin: 10px 0;
+            border-radius: 20px; cursor: pointer; font-weight: bold;
+        }
+        .fluffy-card { background: linear-gradient(45deg, #ffb7c5, #a2d2ff); color: white; }
+        #cart-list { text-align: left; margin: 15px 0; max-height: 150px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="cart-status" onclick="openCart()">🛒 Korb: <span id="cart-count">0</span> Items</div>
+
+    <h1>☁️ Fluffy Donald's ☁️</h1>
+
+    <div class="menu-grid">
+        <div class="card"><div class="emoji">🥤</div><h3>Fluffy Milchshake</h3><p class="price">4.50 €</p>
+            <div class="button-group">
+                <button class="add-cart-btn" onclick="addToCart('Fluffy Milchshake', 4.50)">Warenkorb</button>
+                <button class="buy-now-btn" onclick="directBuy('Fluffy Milchshake', 4.50)">Kaufen</button>
+            </div>
+        </div>
+        <div class="card"><div class="emoji">🍩</div><h3>Fluffy Donut</h3><p class="price">3.20 €</p>
+            <div class="button-group">
+                <button class="add-cart-btn" onclick="addToCart('Fluffy Donut', 3.20)">Warenkorb</button>
+                <button class="buy-now-btn" onclick="directBuy('Fluffy Donut', 3.20)">Kaufen</button>
+            </div>
+        </div>
+        <div class="card"><div class="emoji">🍔</div><h3>Fluffy Burger</h3><p class="price">7.90 €</p>
+            <div class="button-group">
+                <button class="add-cart-btn" onclick="addToCart('Fluffy Burger', 7.90)">Warenkorb</button>
+                <button class="buy-now-btn" onclick="directBuy('Fluffy Burger', 7.90)">Kaufen</button>
+            </div>
+        </div>
+        <div class="card"><div class="emoji">🍗</div><h3>Fluffy Nuggets</h3><p class="price">5.50 €</p>
+            <div class="button-group">
+                <button class="add-cart-btn" onclick="addToCart('Fluffy Nuggets', 5.50)">Warenkorb</button>
+                <button class="buy-now-btn" onclick="directBuy('Fluffy Nuggets', 5.50)">Kaufen</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <h2>Zahlung wählen</h2>
+            <p id="payment-info"></p>
+            <div class="payment-option fluffy-card" onclick="processOrder('Fluffy Credit Card')">✨ Fluffy Credit Card ✨</div>
+            <div class="payment-option" onclick="processOrder('CloudPay')">☁️ CloudPay</div>
+            <button onclick="closeModal()" style="background: none; color: #aaa;">Abbrechen</button>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <h2>Dein Körbchen 🧺</h2>
+            <div id="cart-list"></div>
+            <p id="cart-total" style="font-weight: bold; font-size: 1.2rem;"></p>
+            <div class="payment-option fluffy-card" onclick="cartCheckoutStart()">Bezahlen 💳</div>
+            <button onclick="closeModal()" style="background: none; color: #ff8da1; font-weight: bold; margin-top: 10px;">Weiter shoppen</button>
+        </div>
+    </div>
+
+    <div id="thanks-modal" class="modal">
+        <div class="modal-content">
+            <div style="font-size: 60px;">🎉</div>
+            <h2>Vielen Dank!</h2>
+            <p>Deine Bestellung wurde automatisch an Louis gesendet.</p>
+            <button class="buy-now-btn" style="width: 100%;" onclick="finalReset()">Zurück zum Menü</button>
+        </div>
+    </div>
+
+    <script>
+        const FORMSPREE_URL = "https://formspree.io/f/mdazwbyg"; 
+
+        let cart = [];
+        let activeOrder = null;
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            document.getElementById('cart-count').innerText = cart.length;
+        }
+
+        function openCart() {
+            if (cart.length === 0) return alert("Korb leer!");
+            const list = document.getElementById('cart-list');
+            list.innerHTML = "";
+            let total = 0;
+            cart.forEach(item => {
+                list.innerHTML += `<p>☁️ ${item.name} (${item.price.toFixed(2)} €)</p>`;
+                total += item.price;
+            });
+            document.getElementById('cart-total').innerText = "Gesamt: " + total.toFixed(2) + " €";
+            document.getElementById('cart-modal').style.display = 'flex';
+        }
+
+        function directBuy(name, price) {
+            activeOrder = { name, price };
+            document.getElementById('payment-info').innerText = name + " - " + price.toFixed(2) + " €";
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+
+        function cartCheckoutStart() {
+            const total = cart.reduce((s, i) => s + i.price, 0);
+            activeOrder = { name: cart.map(i => i.name).join(", "), price: total };
+            document.getElementById('cart-modal').style.display = 'none';
+            document.getElementById('payment-info').innerText = "Warenkorb: " + total.toFixed(2) + " €";
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+
+        function processOrder(method) {
+            // Senden im Hintergrund
+            fetch(FORMSPREE_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                    Bestellung: activeOrder.name,
+                    Preis: activeOrder.price.toFixed(2) + " €",
+                    Zahlungsmethode: method,
+                    Shop: "Fluffy Donald's"
+                }),
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+            });
+
+            // Sofort Danke-Fenster zeigen
+            document.getElementById('payment-modal').style.display = 'none';
+            document.getElementById('thanks-modal').style.display = 'flex';
+        }
+
+        function finalReset() {
+            cart = [];
+            document.getElementById('cart-count').innerText = "0";
+            document.getElementById('thanks-modal').style.display = 'none';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+        }
+    </script>
+</body>
+</html>
